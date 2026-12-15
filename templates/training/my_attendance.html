@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<h1 class="page">My attendance</h1>
+{% for r in rows %}
+<div class="panel mb-3">
+  <div class="d-flex justify-content-between flex-wrap">
+    <h2 class="h5"><a href="{% url 'program_detail' r.enrollment.program_id %}">{{ r.enrollment.program.title }}</a></h2>
+    <span>Attended {{ r.present }} of {{ r.total }} sessions</span>
+  </div>
+  <div class="progress mb-3" role="progressbar" aria-label="Attendance" style="height:22px">
+    <div class="progress-bar {% if r.enrollment.attendance_pct < 75 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+         style="width:{{ r.enrollment.attendance_pct }}%">{{ r.enrollment.attendance_pct }}%</div>
+  </div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Date</th><th>Topic</th><th>Time</th><th>Attendance</th></tr></thead>
+    <tbody>
+    {% for s, v in r.details %}
+      <tr><td>{{ s.date|date:"d M Y" }}</td><td>{{ s.topic }}</td>
+      <td>{{ s.start_time|time:"H:i" }}-{{ s.end_time|time:"H:i" }}</td>
+      <td>{% if v is None %}<span class="badge text-bg-secondary">Not marked yet</span>
+          {% elif v %}<span class="badge text-bg-success">Present</span>
+          {% else %}<span class="badge text-bg-danger">Absent</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">No sessions scheduled yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="mt-2 mb-0">Score: <strong>{{ r.enrollment.score|default_if_none:"Pending" }}</strong> &middot; Result: <strong>{{ r.enrollment.result }}</strong></p>
+</div>
+{% empty %}
+<div class="panel text-muted">You are not enrolled in any program yet. <a href="{% url 'program_list' %}">Browse programs</a>.</div>
+{% endfor %}
+{% endblock %}

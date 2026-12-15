@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="page">Reports</h1>
+<div class="panel table-responsive mb-4">
+  <h2 class="h5">Program summary</h2>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Program</th><th>Trainer</th><th>Participants</th><th>Avg attendance</th><th>Avg score</th><th>Passed</th><th>Failed</th></tr></thead>
+    <tbody>{% for r in summary %}
+      <tr><td><a href="{% url 'program_detail' r.program.pk %}">{{ r.program.title }}</a></td>
+      <td>{{ r.program.trainer|default:"-" }}</td><td>{{ r.participants }}</td><td>{{ r.avg_attendance }}%</td>
+      <td>{{ r.avg_score|default_if_none:"-" }}</td><td>{{ r.passed }}</td><td>{{ r.failed }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="text-muted">No programs yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<div class="panel table-responsive">
+  <h2 class="h5">Employee-wise report</h2>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Employee</th><th>Program</th><th>Status</th><th>Attendance</th><th>Score</th><th>Result</th></tr></thead>
+    <tbody>{% for e in enrollments %}
+      <tr><td>{{ e.employee.display_name }}</td><td>{{ e.program.title }}</td><td>{{ e.status }}</td>
+      <td>{{ e.attendance_pct }}%</td><td>{{ e.score|default_if_none:"-" }}</td><td>{{ e.result }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">No enrolments yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

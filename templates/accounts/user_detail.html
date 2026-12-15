@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ person.display_name }}{% endblock %}
+{% block content %}
+<div class="panel mb-3">
+  <h1 class="page">{{ person.display_name }}</h1>
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ person.username }}</dd>
+    <dt class="col-sm-3">Role</dt><dd class="col-sm-9">{{ person.get_role_display }}</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ person.email|default:"-" }}</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ person.phone|default:"-" }}</dd>
+    <dt class="col-sm-3">Department</dt><dd class="col-sm-9">{{ person.department|default:"-" }}</dd>
+    <dt class="col-sm-3">Designation</dt><dd class="col-sm-9">{{ person.designation|default:"-" }}</dd>
+    <dt class="col-sm-3">Joined</dt><dd class="col-sm-9">{{ person.date_joined|date:"d M Y" }}</dd>
+  </dl>
+</div>
+<div class="panel table-responsive">
+  <h2 class="h5">Training history</h2>
+  <table class="table mb-0">
+    <thead><tr><th>Program</th><th>Status</th><th>Score</th><th>Result</th></tr></thead>
+    <tbody>{% for e in enrollments %}
+      <tr><td><a href="{% url 'program_detail' e.program_id %}">{{ e.program.title }}</a></td><td>{{ e.status }}</td>
+      <td>{{ e.score|default_if_none:"-" }}</td><td>{{ e.result }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">No training yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

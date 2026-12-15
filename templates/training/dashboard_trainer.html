@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Trainer dashboard{% endblock %}
+{% block content %}
+<h1 class="page">Welcome, {{ user.display_name }}</h1>
+<div class="panel table-responsive">
+  <h2 class="h5">My training programs</h2>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Program</th><th>Dates</th><th>Mode</th><th>Participants</th><th>Status</th></tr></thead>
+    <tbody>{% for p in programs %}
+      <tr><td><a href="{% url 'program_detail' p.pk %}">{{ p.title }}</a></td>
+      <td>{{ p.start_date|date:"d M" }} - {{ p.end_date|date:"d M Y" }}</td><td>{{ p.mode }}</td>
+      <td>{{ p.n }} / {{ p.max_participants }}</td><td>{{ p.status }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">No programs have been assigned to you yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate{% endblock %}
+{% block content %}
+<div class="panel auth-card">
+  <h1 class="page">Verify a certificate</h1>
+  <form method="get" class="d-flex gap-2 mb-3">
+    <input class="form-control" name="id" value="{{ cid }}" placeholder="e.g. ETMS-00001" required>
+    <button class="btn btn-primary">Verify</button>
+  </form>
+  {% if found %}
+    <div class="alert alert-success mb-0"><strong>Valid certificate.</strong><br>
+    {{ found.employee.display_name }} completed {{ found.program.title }} (score {{ found.score }}/100).</div>
+  {% elif cid %}<div class="alert alert-danger mb-0">No valid certificate was found for <strong>{{ cid }}</strong>.</div>{% endif %}
+</div>
+{% endblock %}

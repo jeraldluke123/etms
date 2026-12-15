@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page m-0">Departments</h1>
+  <a class="btn btn-primary" href="{% url 'department_create' %}"><i class="bi bi-plus-lg"></i> Add department</a>
+</div>
+<form class="panel row g-2 mb-3" method="get">
+  <div class="col-md-10"><input class="form-control" name="q" value="{{ q }}" placeholder="Search departments"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Department</th><th>Description</th><th>People</th><th></th></tr></thead>
+  <tbody>{% for d in departments %}
+  <tr><td>{{ d.name }}</td><td>{{ d.description|default:"-" }}</td>
+  <td><a href="{% url 'user_list' %}?department={{ d.id }}">{{ d.total }}</a></td>
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'department_edit' d.pk %}">Edit</a>
+  <a class="btn btn-sm btn-outline-danger" href="{% url 'department_delete' d.pk %}">Delete</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No departments yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page m-0">Employees and trainers</h1>
+  <a class="btn btn-primary" href="{% url 'user_create' %}"><i class="bi bi-plus-lg"></i> Add user</a>
+</div>
+<form class="panel row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, username or email"></div>
+  <div class="col-md-3"><select class="form-select" name="department"><option value="">All departments</option>
+    {% for d in departments %}<option value="{{ d.id }}" {% if dept == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="role"><option value="">All roles</option>
+    {% for v, l in roles %}<option value="{{ v }}" {% if role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+<div class="panel table-responsive">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Department</th><th>Designation</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td><a href="{% url 'user_detail' u.pk %}">{{ u.display_name }}</a><div class="small text-muted">{{ u.email }}</div></td>
+    <td>{{ u.username }}</td><td>{{ u.get_role_display }}</td>
+    <td>{{ u.department|default:"-" }}</td><td>{{ u.designation|default:"-" }}</td>
+    <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'user_edit' u.pk %}">Edit</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'user_delete' u.pk %}">Delete</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No users match your filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

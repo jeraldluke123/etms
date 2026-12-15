@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1 class="page">HR dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="n">{{ stats.employees }}</div>Employees</div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="n">{{ stats.trainers }}</div>Trainers</div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="n">{{ stats.programs }}</div>Training programs</div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="n">{{ stats.enrollments }}</div>Enrolments</div></div>
+  <div class="col-6 col-lg-3"><div class="stat alt"><div class="n">{{ stats.completed }}</div>Completed trainings</div></div>
+  <div class="col-6 col-lg-3"><div class="stat alt"><div class="n">{{ stats.certificates }}</div>Certificates issued</div></div>
+  <div class="col-6 col-lg-3"><div class="stat alt"><div class="n">{{ stats.completion_rate }}%</div>Completion rate</div></div>
+  <div class="col-6 col-lg-3"><div class="stat alt"><div class="n">{{ stats.avg_rating|floatformat:1|default:"-" }}</div>Average feedback (of 5)</div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-5"><div class="panel"><h2 class="h6">Enrolments by status</h2><canvas id="statusChart" height="220"></canvas></div></div>
+  <div class="col-md-7"><div class="panel"><h2 class="h6">Enrolments by department</h2><canvas id="deptChart" height="150"></canvas></div></div>
+</div>
+<div class="panel">
+  <div class="d-flex justify-content-between"><h2 class="h5">Upcoming training</h2>
+  <a href="{% url 'program_create' %}" class="btn btn-sm btn-accent">New program</a></div>
+  <table class="table mb-0"><thead><tr><th>Program</th><th>Trainer</th><th>Starts</th><th>Mode</th></tr></thead>
+  <tbody>{% for p in upcoming %}
+    <tr><td><a href="{% url 'program_detail' p.pk %}">{{ p.title }}</a></td><td>{{ p.trainer|default:"Unassigned" }}</td>
+    <td>{{ p.start_date|date:"d M Y" }}</td><td>{{ p.mode }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-muted">No upcoming programs.</td></tr>{% endfor %}</tbody></table>
+</div>
+{{ status_json|json_script:"status-data" }}
+{{ dept_json|json_script:"dept-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const status = JSON.parse(JSON.parse(document.getElementById('status-data').textContent));
+  const dept = JSON.parse(JSON.parse(document.getElementById('dept-data').textContent));
+  new Chart(document.getElementById('statusChart'), {type:'doughnut',
+    data:{labels:Object.keys(status), datasets:[{data:Object.values(status), backgroundColor:['#0f4c5c','#e09f3e','#5f9ea0']}]}});
+  new Chart(document.getElementById('deptChart'), {type:'bar',
+    data:{labels:Object.keys(dept), datasets:[{label:'Enrolments', data:Object.values(dept), backgroundColor:'#0f4c5c'}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{precision:0}}}}});
+</script>
+{% endblock %}

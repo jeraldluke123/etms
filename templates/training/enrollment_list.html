@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Enrolments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page m-0">{% if user.role == 'employee' %}My training{% else %}Enrolments{% endif %}</h1>
+  {% if user.role == 'admin' %}<a class="btn btn-primary" href="{% url 'enrollment_assign' %}"><i class="bi bi-plus-lg"></i> Assign training</a>{% endif %}
+</div>
+<form class="panel row g-2 mb-3" method="get">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search employee or program"></div>
+  <div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option>
+    {% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Employee</th><th>Program</th><th>Enrolled</th><th>Status</th><th>Attendance</th><th>Score</th><th>Result</th><th></th></tr></thead>
+  <tbody>{% for e in enrollments %}
+  <tr><td>{{ e.employee.display_name }}</td><td><a href="{% url 'program_detail' e.program_id %}">{{ e.program.title }}</a></td>
+  <td>{{ e.enrolled_on|date:"d M Y" }}</td><td>{{ e.status }}</td><td>{{ e.attendance_pct }}%</td>
+  <td>{{ e.score|default_if_none:"-" }}</td><td>{{ e.result }}</td>
+  <td class="text-end text-nowrap">
+    {% if e.certificate_eligible %}<a class="btn btn-sm btn-accent" href="{% url 'certificate' e.pk %}">Certificate</a>{% endif %}
+    {% if user.role != 'employee' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'enrollment_result' e.pk %}">Evaluate</a>{% endif %}
+    {% if user.role == 'admin' or e.status == 'Assigned' and user.role == 'employee' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'enrollment_delete' e.pk %}">Remove</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">Nothing to show.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}
