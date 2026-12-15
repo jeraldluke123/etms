@@ -1,12 +1,12 @@
 """Create demo users, departments, programs, sessions, scores. Run: python manage.py seed_demo"""
-import datetime as dt
+import os
 
 from django.core.management.base import BaseCommand
 
 from accounts.models import Department, User
 from training.models import Attendance, Enrollment, Feedback, Material, Program, Session
 
-PASSWORD = "Demo@12345"
+PASSWORD = os.environ.get("DEMO_PASSWORD", "Demo@12345")
 
 
 class Command(BaseCommand):

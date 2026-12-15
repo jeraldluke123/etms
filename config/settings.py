@@ -77,3 +77,8 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Render deployment: trust the site's own https address for login/forms
+RENDER_URL = os.environ.get("RENDER_EXTERNAL_URL")
+if RENDER_URL:
+    CSRF_TRUSTED_ORIGINS.append(RENDER_URL)
